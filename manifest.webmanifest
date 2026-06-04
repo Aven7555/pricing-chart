@@ -1,0 +1,11 @@
+{
+  "name": "TALO Sales Lens Assistant V5",
+  "short_name": "TALO Sales",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5ebdc",
+  "theme_color": "#324646",
+  "orientation": "portrait-primary",
+  "description": "Polished offline-first internal iPad sales quotation app for Take a Look.",
+  "icons": []
+}

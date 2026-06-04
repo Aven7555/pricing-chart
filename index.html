@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#324646"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-title" content="TALO Sales"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>TALO Sales Lens Assistant V5</title>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card glass">
+      <div class="brand-row">
+        <div class="brand-chip">TALO</div>
+        <div>
+          <h1>Sales Lens Assistant</h1>
+          <p>Offline-first iPad sales system</p>
+        </div>
+      </div>
+      <div class="offline-pill" id="loginOfflineStatus">Checking connection...</div>
+
+      <label>Staff Account</label>
+      <select id="loginAccount"></select>
+
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="Enter password"/>
+
+      <button id="loginBtn" class="primary full">Login</button>
+
+      <div class="login-note">
+        Default: Staff A <b>1234</b> • Manager <b>8888</b> • Boss <b>755</b><br/>
+        This is offline internal demo security, not public-app security.
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell hidden" id="appShell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-mark">TALO</div>
+        <div>
+          <h1>Sales Lens Assistant</h1>
+          <p id="sessionText">Not logged in</p>
+        </div>
+      </div>
+
+      <div class="offline-pill sidebar-status" id="offlineStatus">Online</div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+        <button class="nav-btn" data-view="series">Frame Series</button>
+        <button class="nav-btn" data-view="quote">Build Quote</button>
+        <button class="nav-btn" data-view="compare">Compare 3</button>
+        <button class="nav-btn" data-view="records">Quote Records</button>
+        <button class="nav-btn" data-view="promos">Promo Board</button>
+        <button class="nav-btn manager-only" data-view="products">Product Manager</button>
+        <button class="nav-btn manager-only" data-view="staff">Staff Accounts</button>
+        <button class="nav-btn manager-only" data-view="audit">Audit Log</button>
+        <button class="nav-btn manager-only" data-view="backup">Backup</button>
+        <button class="nav-btn" id="logoutBtn">Logout</button>
+      </nav>
+
+      <div class="side-card">
+        <small>Staff SOP</small>
+        <p>Ask → show series → quote → compare 3 → save record → follow up.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="dashboard" class="view active">
+        <div class="hero glass">
+          <div>
+            <span class="pill">V5 Polished Staff-Use Build</span>
+            <h2>Premium enough for staff to show customers.</h2>
+            <p>
+              This version improves usability, product management, records, quote detail, backup reminder,
+              storage warning and print/PDF quotation flow.
+            </p>
+            <div class="hero-actions">
+              <button class="primary" data-go="quote">Start Quotation</button>
+              <button class="secondary" data-go="series">Show Collections</button>
+            </div>
+          </div>
+          <div class="status-panel">
+            <h3>Today Snapshot</h3>
+            <div class="status-row"><span>Quotes saved</span><b id="dashQuotes">0</b></div>
+            <div class="status-row"><span>Total quoted value</span><b id="dashValue">RM0</b></div>
+            <div class="status-row"><span>Product SKUs</span><b id="dashProducts">0</b></div>
+            <div class="status-row"><span>Last backup</span><b id="dashBackup">Never</b></div>
+            <div class="storage-meter">
+              <div class="storage-top"><span>Local storage usage</span><b id="storageText">Checking</b></div>
+              <div class="storage-bar"><div id="storageFill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="info-card glass"><h3>1. Product polish</h3><p>Edit, delete, search and manage product list more cleanly.</p></div>
+          <div class="info-card glass"><h3>2. Quote detail</h3><p>Open saved quote, change status and print quotation.</p></div>
+          <div class="info-card glass"><h3>3. Safer offline</h3><p>Backup reminder and storage warning reduce risk of lost data.</p></div>
+          <div class="info-card glass"><h3>4. Better staff UX</h3><p>Cleaner pages, search bars, action buttons and customer-facing layout.</p></div>
+        </div>
+      </section>
+
+      <section id="series" class="view">
+        <div class="section-head">
+          <div>
+            <span class="pill">Customer Facing</span>
+            <h2>Frame Series</h2>
+            <p>Use this page on iPad to guide customer by style, need and price range.</p>
+          </div>
+          <div class="head-actions">
+            <input id="seriesSearch" class="mini-input" placeholder="Search series / frame"/>
+          </div>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="Kids">Kids</button>
+          <button class="filter-btn" data-filter="Lifestyle">Lifestyle</button>
+          <button class="filter-btn" data-filter="Premium">Premium</button>
+          <button class="filter-btn" data-filter="Clear Stock">Clear Stock</button>
+        </div>
+        <div id="seriesGrid" class="series-grid"></div>
+      </section>
+
+      <section id="quote" class="view">
+        <div class="section-head">
+          <div>
+            <span class="pill">Quotation Builder</span>
+            <h2>Build Customer Quote</h2>
+            <p>Fast, transparent and staff-friendly quotation flow.</p>
+          </div>
+        </div>
+
+        <div class="quote-layout">
+          <div class="form-card glass">
+            <label>Customer Name</label>
+            <input id="customerName" placeholder="Example: Mr Tan"/>
+
+            <label>Customer Phone</label>
+            <input id="customerPhone" placeholder="Example: 6012xxxxxxx"/>
+
+            <label>Frame</label>
+            <select id="frameSelect"></select>
+
+            <label>Lens Type</label>
+            <select id="lensSelect"></select>
+
+            <label>Power Range</label>
+            <select id="powerSelect">
+              <option value="0">Normal power / stock lens (+RM0)</option>
+              <option value="80">Mid power (+RM80)</option>
+              <option value="180">High power (+RM180)</option>
+              <option value="350">Special / custom power (+RM350)</option>
+            </select>
+
+            <label>Add-ons</label>
+            <div id="addonChecks" class="checks"></div>
+
+            <label>Promotion / Discount</label>
+            <select id="promoSelect"></select>
+            <div id="approvalBox" class="approval-box hidden">
+              <label>Manager / Boss Approval Password</label>
+              <input id="approvalPassword" type="password" placeholder="Required for high discount"/>
+              <small>50% and 100% discount require manager/boss approval password or manager/boss login.</small>
+            </div>
+
+            <label>Payment Mode</label>
+            <select id="monthSelect">
+              <option value="1">Full payment</option>
+              <option value="3">3 months estimate</option>
+              <option value="6">6 months estimate</option>
+              <option value="12" selected>12 months estimate</option>
+            </select>
+          </div>
+
+          <div class="result-card glass">
+            <div class="receipt-top">
+              <div>
+                <small>Quotation</small>
+                <h3 id="quoteTitle">TALO Package</h3>
+              </div>
+              <div class="total" id="grandTotal">RM0</div>
+            </div>
+            <div id="quoteBreakdown" class="breakdown"></div>
+
+            <div class="monthly-box">
+              <small>Estimated monthly payment</small>
+              <strong id="monthlyPayment">RM0 / month</strong>
+              <span>For explanation only. Final approval depends on payment provider/bank.</span>
+            </div>
+
+            <div class="payment-placeholder">
+              <small>Future Payment Link / Manual Link</small>
+              <input id="manualPaymentLink" placeholder="Optional: paste payment link here"/>
+            </div>
+
+            <div class="quote-actions">
+              <button class="primary" id="saveQuote">Save Record</button>
+              <button class="secondary" id="copyQuote">Copy Quote</button>
+              <button class="secondary" id="whatsappQuote">WhatsApp</button>
+              <button class="secondary" id="printCurrentQuote">Print / PDF</button>
+              <button class="ghost" id="resetQuoteForm">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="compare" class="view">
+        <div class="section-head">
+          <div>
+            <span class="pill">Decision Tool</span>
+            <h2>Compare 3 Options</h2>
+            <p>Show Good / Better / Best options clearly to increase closing confidence.</p>
+          </div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-builder glass">
+            <h3>Add Option</h3>
+            <label>Option Name</label>
+            <input id="optionName" placeholder="Example: Kids Flex + Myopia Control"/>
+            <label>Frame</label>
+            <select id="cmpFrame"></select>
+            <label>Lens</label>
+            <select id="cmpLens"></select>
+            <label>Power Range</label>
+            <select id="cmpPower">
+              <option value="0">Normal power (+RM0)</option>
+              <option value="80">Mid power (+RM80)</option>
+              <option value="180">High power (+RM180)</option>
+              <option value="350">Special / custom power (+RM350)</option>
+            </select>
+            <label>Promotion</label>
+            <select id="cmpPromo"></select>
+            <label>Months</label>
+            <select id="cmpMonths">
+              <option value="1">Full payment</option>
+              <option value="3">3 months</option>
+              <option value="6">6 months</option>
+              <option value="12" selected>12 months</option>
+            </select>
+            <button class="primary full" id="addCompare">Add Option</button>
+            <button class="secondary full" id="printCompare">Print Compare</button>
+            <button class="ghost full" id="clearCompare">Clear Compare</button>
+          </div>
+          <div class="compare-table-wrap glass">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Option</th>
+                  <th>Frame</th>
+                  <th>Lens</th>
+                  <th>Total</th>
+                  <th>Monthly</th>
+                  <th>Best For</th>
+                </tr>
+              </thead>
+              <tbody id="compareBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="records" class="view">
+        <div class="section-head">
+          <div>
+            <span class="pill">Management Visibility</span>
+            <h2>Quotation Records</h2>
+            <p>Open, update status, copy, WhatsApp or print saved quotations.</p>
+          </div>
+          <button class="secondary" id="exportRecords">Export CSV</button>
+        </div>
+        <div class="record-toolbar">
+          <input id="recordSearch" placeholder="Search customer / staff / frame / lens / status"/>
+          <select id="recordStatusFilter">
+            <option value="all">All status</option>
+            <option value="Quoted">Quoted</option>
+            <option value="Follow-up">Follow-up</option>
+            <option value="Paid">Paid</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <button class="secondary manager-only" id="clearRecords">Clear Records</button>
+        </div>
+        <div class="records-wrap glass">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>Date</th><th>Customer</th><th>Staff</th><th>Frame</th><th>Lens</th><th>Promo</th><th>Total</th><th>Status</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="promos" class="view">
+        <div class="section-head">
+          <div>
+            <span class="pill">Push Item</span>
+            <h2>Today Promotion Board</h2>
+            <p>Staff can see what is allowed and what needs approval.</p>
+          </div>
+        </div>
+        <div id="promoBoard" class="promo-grid"></div>
+      </section>
+
+      <section id="products" class="view">
+        <div class="section-head">
+          <div>
+            <span class="pill">Manager Tool</span>
+            <h2>Product Manager</h2>
+            <p>Add, edit, delete and search products. This is the V5 polish needed before staff trial.</p>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="seriesManager">Series</button>
+          <button class="tab-btn" data-tab="frameManager">Frames</button>
+          <button class="tab-btn" data-tab="lensManager">Lenses</button>
+          <button class="tab-btn" data-tab="promoManager">Promos</button>
+        </div>
+
+        <div id="seriesManager" class="tab-panel active">
+          <div class="manager-grid">
+            <div class="admin-card glass">
+              <h3>Add / Edit Series</h3>
+              <input id="editSeriesIndex" type="hidden"/>
+              <input id="newSeriesName" placeholder="Series name"/>
+              <input id="newSeriesCategory" placeholder="Category: Kids / Premium / Lifestyle / Clear Stock"/>
+              <textarea id="newSeriesStory" placeholder="Short story for customer"></textarea>
+              <label>Series Cover Image</label>
+              <input id="newSeriesImage" type="file" accept="image/*"/>
+              <div class="image-preview" id="seriesImagePreview"></div>
+              <button class="primary full" id="saveSeries">Save Series</button>
+              <button class="ghost full" id="clearSeriesForm">Clear Form</button>
+            </div>
+            <div class="admin-card glass">
+              <h3>Series List</h3>
+              <input id="seriesManagerSearch" placeholder="Search series"/>
+              <div id="seriesList" class="list-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="frameManager" class="tab-panel">
+          <div class="manager-grid">
+            <div class="admin-card glass">
+              <h3>Add / Edit Frame</h3>
+              <input id="editFrameIndex" type="hidden"/>
+              <input id="newFrameName" placeholder="Frame name"/>
+              <input id="newFrameSeries" placeholder="Series name"/>
+              <input id="newFramePrice" type="number" placeholder="Price RM"/>
+              <input id="newFrameStock" type="number" placeholder="Stock quantity"/>
+              <label>Frame Image</label>
+              <input id="newFrameImage" type="file" accept="image/*"/>
+              <div class="image-preview" id="frameImagePreview"></div>
+              <button class="primary full" id="saveFrame">Save Frame</button>
+              <button class="ghost full" id="clearFrameForm">Clear Form</button>
+            </div>
+            <div class="admin-card glass">
+              <h3>Frame List</h3>
+              <input id="frameManagerSearch" placeholder="Search frames"/>
+              <div id="frameList" class="list-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="lensManager" class="tab-panel">
+          <div class="manager-grid">
+            <div class="admin-card glass">
+              <h3>Add / Edit Lens</h3>
+              <input id="editLensIndex" type="hidden"/>
+              <input id="newLensName" placeholder="Lens name"/>
+              <input id="newLensPrice" type="number" placeholder="Base price RM"/>
+              <textarea id="newLensDesc" placeholder="Lens explanation"></textarea>
+              <label>Lens Image</label>
+              <input id="newLensImage" type="file" accept="image/*"/>
+              <div class="image-preview" id="lensImagePreview"></div>
+              <button class="primary full" id="saveLens">Save Lens</button>
+              <button class="ghost full" id="clearLensForm">Clear Form</button>
+            </div>
+            <div class="admin-card glass">
+              <h3>Lens List</h3>
+              <input id="lensManagerSearch" placeholder="Search lenses"/>
+              <div id="lensList" class="list-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="promoManager" class="tab-panel">
+          <div class="manager-grid">
+            <div class="admin-card glass">
+              <h3>Add / Edit Promotion</h3>
+              <input id="editPromoIndex" type="hidden"/>
+              <input id="newPromoName" placeholder="Promo name"/>
+              <select id="newPromoDiscount">
+                <option value="0">0% discount</option>
+                <option value="10">10% discount</option>
+                <option value="50">50% discount - approval required</option>
+                <option value="100">100% discount - approval required</option>
+              </select>
+              <textarea id="newPromoDesc" placeholder="Promo condition / staff note"></textarea>
+              <button class="primary full" id="savePromo">Save Promo</button>
+              <button class="ghost full" id="clearPromoForm">Clear Form</button>
+            </div>
+            <div class="admin-card glass">
+              <h3>Promo List</h3>
+              <input id="promoManagerSearch" placeholder="Search promos"/>
+              <div id="promoList" class="list-box"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="staff" class="view">
+        <div class="section-head">
+          <div>
+            <span class="pill">Offline Account Control</span>
+            <h2>Staff Accounts</h2>
+            <p>Local accounts are stored inside this iPad only.</p>
+          </div>
+        </div>
+        <div class="manager-grid">
+          <div class="admin-card glass">
+            <h3>Add Staff Account</h3>
+            <input id="newStaffName" placeholder="Staff name"/>
+            <select id="newStaffRole">
+              <option value="staff">Staff</option>
+              <option value="manager">Manager</option>
+              <option value="boss">Boss</option>
+            </select>
+            <input id="newStaffPassword" placeholder="Password"/>
+            <button class="primary full" id="addStaff">Add Account</button>
+          </div>
+          <div class="admin-card glass">
+            <h3>Current Accounts</h3>
+            <div id="staffList" class="list-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="audit" class="view">
+        <div class="section-head">
+          <div>
+            <span class="pill">Audit Trail</span>
+            <h2>Audit Log</h2>
+            <p>Important local actions are recorded here.</p>
+          </div>
+          <button class="secondary" id="exportAudit">Export Audit CSV</button>
+        </div>
+        <div class="record-toolbar">
+          <input id="auditSearch" placeholder="Search audit log"/>
+          <button class="secondary" id="clearAudit">Clear Audit</button>
+        </div>
+        <div class="records-wrap glass">
+          <table class="records-table">
+            <thead><tr><th>Date</th><th>User</th><th>Role</th><th>Action</th><th>Detail</th></tr></thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="backup" class="view">
+        <div class="section-head">
+          <div>
+            <span class="pill">Local Backup</span>
+            <h2>Backup & Restore</h2>
+            <p>Because this is offline-first, export backup regularly.</p>
+          </div>
+        </div>
+        <div class="backup-grid">
+          <div class="admin-card glass">
+            <h3>Export Full Backup</h3>
+            <p>Backup products, uploaded images, staff accounts, quotes and audit logs.</p>
+            <button class="primary full" id="exportFullBackup">Export Backup JSON</button>
+          </div>
+          <div class="admin-card glass">
+            <h3>Import Backup</h3>
+            <p>Restore from backup file. This replaces current local data.</p>
+            <input type="file" id="importBackupFile" accept="application/json"/>
+            <button class="secondary full" id="importFullBackup">Import Backup JSON</button>
+          </div>
+          <div class="admin-card glass">
+            <h3>Maintenance</h3>
+            <p>Use these only when necessary.</p>
+            <button class="secondary full" id="compactImages">Compress Existing Images</button>
+            <button class="ghost full" id="resetDemoData">Reset Product Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="quoteModal" class="modal hidden">
+    <div class="modal-card glass">
+      <div class="modal-head">
+        <h3>Quote Detail</h3>
+        <button class="ghost" id="closeQuoteModal">Close</button>
+      </div>
+      <div id="quoteDetailContent"></div>
+      <div class="quote-actions">
+        <select id="modalStatus">
+          <option value="Quoted">Quoted</option>
+          <option value="Follow-up">Follow-up</option>
+          <option value="Paid">Paid</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <button class="primary" id="saveModalStatus">Save Status</button>
+        <button class="secondary" id="copyModalQuote">Copy</button>
+        <button class="secondary" id="printModalQuote">Print / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Done</div>
+  <script src="app.js"></script>
+</body>
+</html>
